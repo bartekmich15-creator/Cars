@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Premium Auto Showroom</title>
+    <style>
+        /* Google Fonts for a luxury and modern aesthetic */
+        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght=200;400;700&family=Syncopate:wght=400;700&display=swap');
+
+        /* CSS Variables and Reset */
+        :root {
+            --bg-color: #050505;
+            --accent: #ffffff;
+            --glass-bg: rgba(20, 20, 20, 0.4);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --glow-color: rgba(30, 30, 40, 0.8);
+            --text-gradient: linear-gradient(90deg, #fff, #555, #fff);
+        }
+
+        /* ================= NOWOŚĆ: STYL DLA AKTYWNEGO VISUAL MODE ================= */
+        body.visual-active {
+            --bg-color: #060510; /* Ciemny, głęboki odcień cybernetyczny */
+            --accent: #00e5ff;   /* Elektryzujący neonowy cyjan */
+            --glass-bg: rgba(10, 8, 25, 0.5);
+            --glass-border: rgba(0, 229, 255, 0.25);
+            --glow-color: rgba(0, 70, 120, 0.6);
+            --text-gradient: linear-gradient(90deg, #00e5ff, #005580, #00e5ff);
+        }
+
+        * { 
+            box-sizing: border-box; 
+            margin: 0; 
+            padding: 0; 
+            transition: background-color 0.5s ease, border-color 0.5s ease, color 0.3s ease, box-shadow 0.5s ease;
+        }
+        
+        body { 
+            background-color: var(--bg-color); 
+            color: var(--accent); 
+            font-family: 'Montserrat', sans-serif; 
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        /* Animated, glowing ambient background */
+        .background-glow {
+            position: fixed;
+            top: 50%; left: 50%;
+            width: 100vw; height: 100vh;
+            transform: translate(-50%, -50%);
+            background: radial-gradient(circle at 50% 50%, var(--glow-color), #000000 70%);
+            z-index: -1;
+            animation: pulseBg 10s infinite alternate;
+            transition: background 0.8s ease;
+        }
+        @keyframes pulseBg {
+            0% { transform: translate(-50%, -50%) scale(1); }
+            100% { transform: translate(-50%, -50%) scale(1.1); }
+        }
+
+        /* Canvas overlay for the premium mouse tracker effect */
+        #mouse-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 9999; 
+        }
+
+        /* Zaktualizowany Visual Mode Widget (Teraz jako klikalny przycisk) */
+        .visual-mode-widget {
+            position: fixed;
+            bottom: 35px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(15, 15, 15, 0.85);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 30px;
+            z-index: 10000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.5s ease, border-color 0.5s ease;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.8);
+            width: 220px;
+            height: 50px;
+            overflow: hidden;
+            cursor: pointer; /* Zmiana kursora na rączkę informującą o klikalności */
+            user-select: none;
+        }
+
+        .visual-mode-widget:hover {
+            border-color: var(--accent);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.9), 0 0 15px rgba(255,255,255,0.05);
+            background: rgba(25, 25, 25, 0.95);
+        }
+        
+        .visual-mode-content {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            transition: opacity 0.2s ease, transform 0.2s ease;
+            opacity: 1;
+        }
+
+        .visual-mode-content span {
+            font-size: 11px;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .visual-mode-content .dot-indicator {
+            width: 8px;
+            height: 8px;
+            background: var(--accent);
+            border-radius: 50%;
+            box-shadow: 0 0 10px var(--accent);
+            animation: pulseDot 1.5s infinite alternate;
+        }
+
+        @keyframes pulseDot {
+            0% { transform: scale(1); opacity: 0.6; }
+            100% { transform: scale(1.3); opacity: 1; box-shadow: 0 0 15px var(--accent); }
+        }
+
+        /* Stan zredukowanej kropki przy scrollowaniu (nadal reaguje na kliknięcia!) */
+        .visual-mode-widget.collapsed {
+            width: 14px;
+            height: 14px;
+            background: var(--accent);
+            border-color: var(--accent);
+            box-shadow: 0 0 25px var(--accent), 0 0 50px var(--accent);
+            bottom: 30px;
+            border-radius: 50%;
+        }
+
+        .visual-mode-widget.collapsed .visual-mode-content {
+            opacity: 0;
+            transform: scale(0.5);
+        }
+
+        /* ================= HERO SECTION (Fullscreen) ================= */
+        .hero {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            position: relative;
+        }
+        
+        .hero h1 {
+            font-family: 'Syncopate', sans-serif;
+            font-size: 4rem;
+            font-weight: 700;
+            letter-spacing: 15px;
+            text-transform: uppercase;
+            background: var(--text-gradient);
+            background-size: 200% auto;
+            color: #fff;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: shine 5s linear infinite, slideDown 1.5s cubic-bezier(0.2, 1, 0.3, 1);
+        }
+        @keyframes shine { to { background-position: 200% center; } }
+        @keyframes slideDown { 0% { opacity: 0; transform: translateY(-50px); } 100% { opacity: 1; transform: translateY(0); } }
+
+        .hero p {
+            margin-top: 20px;
+            font-size: 1.2rem;
+            letter-spacing: 5px;
+            color: #888;
+            opacity: 0;
+            animation: fadeIn 2s forwards 1s;
+        }
+
+        .scroll-down {
+            position: absolute;
+            bottom: 40px;
+            font-size: 24px;
+            color: #fff;
+            text-decoration: none;
+            animation: bounce 2s infinite;
+            opacity: 0.7;
+            transition: 0.3s;
+            z-index: 10;
+        }
+        .scroll-down:hover { opacity: 1; text-shadow: 0 0 10px var(--accent); color: var(--accent); }
+        @keyframes bounce { 0%, 20%, 50%, 80%, 100% { transform: translateY(0); } 40% { transform: translateY(-20px); } 60% { transform: translateY(-10px); } }
+
+        /* ================= SHOWROOM SECTION ================= */
+        .showroom {
+            min-height: 100vh;
+            padding: 100px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            z-index: 5;
+        }
+
+        .tabs { 
+            display: flex; 
+            gap: 20px; 
+            margin-bottom: 50px; 
+            flex-wrap: wrap;
+            justify-content: center;
+            position: relative;
+            z-index: 10;
+        }
+        
+        .tab-btn { 
+            background: rgba(255,255,255,0.03); 
+            border: 1px solid rgba(255,255,255,0.1); 
+            backdrop-filter: blur(10px);
+            color: #aaa; 
+            padding: 15px 30px; 
+            cursor: pointer; 
+            transition: all 0.4s ease; 
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            font-size: 12px;
+            font-weight: 700;
+            border-radius: 30px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .tab-btn::before {
+            content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: all 0.6s ease;
+        }
+        .tab-btn:hover::before { left: 100%; }
+
+        .tab-btn:hover, .tab-btn.active { 
+            color: var(--accent); 
+            border-color: var(--accent);
+            background: rgba(255,255,255,0.05);
+            box-shadow: 0 0 20px rgba(255,255,255,0.05);
+            transform: translateY(-3px);
+        }
+        body.visual-active .tab-btn:hover, body.visual-active .tab-btn.active {
+            box-shadow: 0 0 20px rgba(0, 229, 255, 0.2);
+            background: rgba(0, 229, 255, 0.05);
+        }
+
+        .content-area {
+            width: 100%; 
+            max-width: 1200px; 
+            perspective: 2000px; 
+        }
+        
+        .car-panel { 
+            display: none;
+        }
+        
+        .car-panel.active { 
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            gap: 50px;
+            align-items: center;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.8), inset 0 0 20px rgba(255,255,255,0.02);
+            animation: panelEnter 1s cubic-bezier(0.2, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes panelEnter {
+            from { opacity: 0; transform: rotateX(10deg) translateY(50px); }
+            to { opacity: 1; transform: rotateX(0) translateY(0); }
+        }
+
+        .car-image-container {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 16 / 9;      
+            background: #000000;       
+            border-radius: 15px;
+            transform-style: preserve-3d;
+            transition: transform 0.1s ease-out;
+            opacity: 0;
+            animation: slideInLeft 0.8s forwards 0.2s;
+            overflow: hidden;          
+        }
+
+        .car-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;         
+            border-radius: 15px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.9);
+            transition: transform 0.3s;
+            transform: translateZ(50px); 
+        }
+
+        /* ======= RIGHT SIDE: TEXT AND SPECS ======= */
+        .car-details {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .car-details h2 {
+            font-family: 'Syncopate', sans-serif;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            opacity: 0;
+            animation: slideInRight 0.8s forwards 0.3s;
+        }
+
+        .car-details h3 {
+            font-weight: 200;
+            color: #aaa;
+            margin-bottom: 30px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            border-bottom: 1px solid #333;
+            padding-bottom: 15px;
+            opacity: 0;
+            animation: slideInRight 0.8s forwards 0.4s;
+        }
+
+        body.visual-active .car-details h3 {
+            border-bottom: 1px solid rgba(0, 229, 255, 0.3);
+        }
+
+        .car-details p {
+            color: #999;
+            line-height: 1.8;
+            margin-bottom: 40px;
+            opacity: 0;
+            animation: slideInRight 0.8s forwards 0.5s;
+        }
+
+        .specs-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            opacity: 0;
+            animation: slideInRight 0.8s forwards 0.6s;
+        }
+
+        .spec-box {
+            background: rgba(0,0,0,0.5);
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 3px solid var(--accent);
+            transition: 0.3s;
+        }
+        .spec-box:hover {
+            transform: translateX(10px);
+            background: rgba(255,255,255,0.05);
+        }
+
+        .spec-box span {
+            display: block;
+            font-size: 0.8rem;
+            color: #777;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 5px;
+        }
+        
+        .spec-box strong {
+            font-size: 1.5rem;
+            font-family: 'Syncopate', sans-serif;
+        }
+
+        footer {
+            height: 30vh;
+            width: 100%;
+        }
+
+        @keyframes slideInLeft { from { opacity: 0; transform: translateX(-50px); } to { opacity: 1; transform: translateX(0); } }
+        @keyframes slideInRight { from { opacity: 0; transform: translateX(50px); } to { opacity: 1; transform: translateX(0); } }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        /* Responsive Breakpoints */
+        @media (max-width: 900px) {
+            .car-panel.active { grid-template-columns: 1fr; padding: 20px; }
+            .hero h1 { font-size: 2.5rem; }
+            .tabs { gap: 10px; }
+            .tab-btn { padding: 10px 15px; font-size: 10px; }
+            .visual-mode-widget { display: none; } 
+        }
+    </style>
+</head>
+<body>
+
+    <div class="background-glow"></div>
+    
+    <canvas id="mouse-canvas"></canvas>
+
+    <div class="visual-mode-widget" id="visual-mode-widget">
+        <div class="visual-mode-content">
+            <div class="dot-indicator"></div>
+            <span>Visual Mode</span>
+        </div>
+    </div>
+
+    <header class="hero">
+        <h1>LUXURY MOTORS</h1>
+        <p>Automotive Engineering at its Finest</p>
+        <a href="#showroom" class="scroll-down">↓</a>
+    </header>
+
+    <section id="showroom" class="showroom">
+        
+        <div class="tabs">
+            <button class="tab-btn active" onclick="showCar('bmw')">BMW</button>
+            <button class="tab-btn" onclick="showCar('audi')">Audi</button>
+            <button class="tab-btn" onclick="showCar('toyota')">Toyota</button>
+            <button class="tab-btn" onclick="showCar('ford')">Ford</button>
+            <button class="tab-btn" onclick="showCar('lamborghini')">Lamborghini</button>
+        </div>
+
+        <div class="content-area">
+            
+            <div id="bmw" class="car-panel active">
+                <div class="car-image-container">
+                    <img src="bmw.png" alt="BMW" class="car-image">
+                </div>
+                <div class="car-details">
+                    <h2>BMW</h2>
+                    <h3>M Series Performance</h3>
+                    <p>Engineered for the driver. Perfect weight distribution, aggressive styling, and rear-wheel drive systems guarantee sheer driving pleasure on the track and the street alike.</p>
+                    <div class="specs-grid">
+                        <div class="spec-box"><span>0-100 km/h</span><strong>3.2s</strong></div>
+                        <div class="spec-box"><span>Top Speed</span><strong>305 km/h</strong></div>
+                        <div class="spec-box"><span>Engine</span><strong>V8 Twin-Turbo</strong></div>
+                        <div class="spec-box"><span>Power</span><strong>625 HP</strong></div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="audi" class="car-panel">
+                <div class="car-image-container">
+                    <img src="audi.png" alt="Audi" class="car-image">
+                </div>
+                <div class="car-details">
+                    <h2>Audi</h2>
+                    <h3>RS Quattro Avant</h3>
+                    <p>Vorsprung durch Technik. Combining a highly premium luxury estate with the raw track performance of an exotic supercar. The legendary Quattro all-wheel drive ensures absolute grip under any road conditions.</p>
+                    <div class="specs-grid">
+                        <div class="spec-box"><span>0-100 km/h</span><strong>3.6s</strong></div>
+                        <div class="spec-box"><span>Top Speed</span><strong>305 km/h</strong></div>
+                        <div class="spec-box"><span>Engine</span><strong>V8 TFSI</strong></div>
+                        <div class="spec-box"><span>Power</span><strong>600 HP</strong></div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="toyota" class="car-panel">
+                <div class="car-image-container">
+                    <img src="toyota.webp" alt="Toyota" class="car-image">
+                </div>
+                <div class="car-details">
+                    <h2>Toyota</h2>
+                    <h3>Gazoo Racing Heritage</h3>
+                    <p>From grueling WRC rallies to iconic endurance circuits like Le Mans. Toyota leverages immense motorsport heritage to build modern cars that captivate with mechanical durability and visceral sports emotions.</p>
+                    <div class="specs-grid">
+                        <div class="spec-box"><span>0-100 km/h</span><strong>4.3s</strong></div>
+                        <div class="spec-box"><span>Top Speed</span><strong>250 km/h</strong></div>
+                        <div class="spec-box"><span>Engine</span><strong>Inline-6 3.0L</strong></div>
+                        <div class="spec-box"><span>Power</span><strong>340 HP</strong></div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="ford" class="car-panel">
+                <div class="car-image-container">
+                    <img src="ford.png" alt="Ford" class="car-image">
+                </div>
+                <div class="car-details">
+                    <h2>Ford</h2>
+                    <h3>American Muscle</h3>
+                    <p>A deep, intimidating engine rumble joined by an unmistakable design language that demands instant attention. Ford represents the quintessential American automotive legacy. Raw power without compromise.</p>
+                    <div class="specs-grid">
+                        <div class="spec-box"><span>0-100 km/h</span><strong>4.1s</strong></div>
+                        <div class="spec-box"><span>Top Speed</span><strong>270 km/h</strong></div>
+                        <div class="spec-box"><span>Engine</span><strong>V8 5.0L Coyote</strong></div>
+                        <div class="spec-box"><span>Power</span><strong>460 HP</strong></div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="lamborghini" class="car-panel">
+                <div class="car-image-container">
+                    <img src="lambo.png" alt="Lamborghini" class="car-image">
+                </div>
+                <div class="car-details">
+                    <h2>Lamborghini</h2>
+                    <h3>Sant'Agata Bolognese</h3>
+                    <p>Aggressive, angular geometric lines inspired by modern stealth fighter jets paired with roaring naturally aspirated engines. Lamborghini is pure extravagance, adrenaline, and visual rolling art.</p>
+                    <div class="specs-grid">
+                        <div class="spec-box"><span>0-100 km/h</span><strong>2.8s</strong></div>
+                        <div class="spec-box"><span>Top Speed</span><strong>350 km/h</strong></div>
+                        <div class="spec-box"><span>Engine</span><strong>V12 N/A</strong></div>
+                        <div class="spec-box"><span>Power</span><strong>770 HP</strong></div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <footer></footer>
+
+    <script>
+        // 1. Tab display switching control
+        function showCar(carId) {
+            const currentPanel = document.querySelector('.car-panel.active');
+            if (currentPanel && currentPanel.id === carId) return; 
+
+            document.querySelectorAll('.car-panel').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+
+            setTimeout(() => {
+                const newPanel = document.getElementById(carId);
+                newPanel.classList.add('active');
+                void newPanel.offsetWidth; 
+            }, 50);
+
+            event.currentTarget.classList.add('active');
+        }
+
+        // 2. Interactive 3D Image Hover Tilt Controller
+        document.querySelectorAll('.car-image-container').forEach(container => {
+            container.addEventListener('mousemove', (e) => {
+                const rect = container.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                
+                const centerX = rect.width / 2;
+                const centerY = rect.height / 2;
+                
+                const rotateX = ((y - centerY) / centerY) * -15; 
+                const rotateY = ((x - centerX) / centerX) * 15;
+                
+                const img = container.querySelector('.car-image');
+                img.style.transform = `translateZ(50px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale(1.05)`;
+            });
+
+            container.addEventListener('mouseleave', () => {
+                const img = container.querySelector('.car-image');
+                img.style.transform = `translateZ(50px) rotateX(0deg) rotateY(0deg) scale(1)`;
+            });
+        });
+
+        // 3. Ultra-Responsive Visual Mode Scroll & Click Tracker
+        let lastScrollY = window.scrollY;
+        const widget = document.getElementById('visual-mode-widget');
+
+        window.addEventListener('scroll', () => {
+            const currentScrollY = window.scrollY;
+            
+            if (currentScrollY > lastScrollY && currentScrollY > 40) {
+                widget.classList.add('collapsed');
+            } else if (currentScrollY < lastScrollY) {
+                widget.classList.remove('collapsed');
+            }
+            lastScrollY = currentScrollY;
+        });
+
+        // NOWOŚĆ: Przełączanie stylu strony po kliknięciu w widget "Visual Mode"
+        widget.addEventListener('click', () => {
+            document.body.classList.toggle('visual-active');
+        });
+
+
+        // 4. MODYFIKACJA: Rozmyta na krawędziach siateczka bez obramowania
+        const canvas = document.getElementById('mouse-canvas');
+        const ctx = canvas.getContext('2d');
+        let mouseX = 0, mouseY = 0;
+        let targetX = 0, targetY = 0;
+        let isHoveringImage = false;
+        let currentOpacity = 1;
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        window.addEventListener('mousemove', (e) => {
+            targetX = e.clientX;
+            targetY = e.clientY;
+        });
+
+        document.querySelectorAll('.car-image-container').forEach(container => {
+            container.addEventListener('mouseenter', () => isHoveringImage = true);
+            container.addEventListener('mouseleave', () => isHoveringImage = false);
+        });
+
+        // Pętla renderująca rozproszoną siatkę cyfrową
+        function renderMouseLens() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Płynne podążanie za myszą (Lerp)
+            mouseX += (targetX - mouseX) * 0.12;
+            mouseY += (targetY - mouseY) * 0.12;
+
+            let targetOpacity = isHoveringImage ? 0 : 1;
+            currentOpacity += (targetOpacity - currentOpacity) * 0.15;
+
+            if (currentOpacity > 0.01) {
+                const radius = 50;       // Zasięg siateczki
+                const gridSpacing = 10;  // Rozstaw linii w siatce
+
+                // Dynamiczne pobieranie koloru (biały dla standardowego trybu, cyjan dla Visual Mode)
+                const isVisualActive = document.body.classList.contains('visual-active');
+                const rgbColor = isVisualActive ? '0, 229, 255' : '255, 255, 255';
+
+                // KROK 1: Stworzenie radialnego gradientu maskującego dla efektu rozmytych krawędzi
+                let gridGradient = ctx.createRadialGradient(mouseX, mouseY, 0, mouseX, mouseY, radius);
+                gridGradient.addColorStop(0, `rgba(${rgbColor}, ${currentOpacity * 0.35})`);   // Pełna widoczność w centrum
+                gridGradient.addColorStop(0.5, `rgba(${rgbColor}, ${currentOpacity * 0.15})`); // Stopniowe wygaszanie
+                gridGradient.addColorStop(1, `rgba(${rgbColor}, 0)`);                          // Całkowite rozmycie na krawędzi
+
+                // Przypisanie gradientu jako stylu dla linii i punktów
+                ctx.strokeStyle = gridGradient;
+                ctx.fillStyle = gridGradient;
+
+                // KROK 2: Rysowanie linii siateczki (Rozmywają się automatycznie dzięki gradientowi!)
+                ctx.lineWidth = 0.8;
+
+                // Poziome linie siatki
+                for (let yOffset = -radius; yOffset <= radius; yOffset += gridSpacing) {
+                    ctx.beginPath();
+                    ctx.moveTo(mouseX - radius, mouseY + yOffset);
+                    ctx.lineTo(mouseX + radius, mouseY + yOffset);
+                    ctx.stroke();
+                }
+
+                // Pionowe linie siatki
+                for (let xOffset = -radius; xOffset <= radius; xOffset += gridSpacing) {
+                    ctx.beginPath();
+                    ctx.moveTo(mouseX + xOffset, mouseY - radius);
+                    ctx.lineTo(mouseX + xOffset, mouseY + radius);
+                    ctx.stroke();
+                }
+
+                // KROK 3: Rysowanie małych kropek na skrzyżowaniach siatki
+                for (let xOffset = -radius; xOffset <= radius; xOffset += gridSpacing) {
+                    for (let yOffset = -radius; yOffset <= radius; yOffset += gridSpacing) {
+                        // Sprawdzenie matematyczne czy punkt znajduje się w okręgu siatki
+                        if (xOffset * xOffset + yOffset * yOffset <= radius * radius) {
+                            ctx.beginPath();
+                            ctx.arc(mouseX + xOffset, mouseY + yOffset, 1, 0, Math.PI * 2);
+                            ctx.fill();
+                        }
+                    }
+                }
+
+                // KROK 4: Mały punkt precyzyjny w samym centrum osi myszy
+                ctx.beginPath();
+                ctx.arc(mouseX, mouseY, 1.5, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(${rgbColor}, ${currentOpacity * 0.85})`;
+                ctx.fill();
+            }
+
+            requestAnimationFrame(renderMouseLens);
+        }
+        
+        renderMouseLens();
+    </script>
+</body>
+</html>
